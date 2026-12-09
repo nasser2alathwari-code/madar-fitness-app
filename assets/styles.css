@@ -509,3 +509,27 @@ canvas{width:100%;display:block}
   .view{display:block!important}
   body{background:#fff;color:#000}
 }
+
+/* ---------- Exercise library (880) ---------- */
+.lib-grid{display:grid;gap:13px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.lib-card{border-radius:var(--r-lg);border:1px solid var(--line);background:var(--veil);overflow:hidden;cursor:pointer;transition:all var(--t) var(--ease);text-align:start}
+.lib-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.lib-img{position:relative;aspect-ratio:4/3;background:var(--surface-3);display:grid;place-items:center;overflow:hidden}
+.lib-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-img.nofimg::after{content:"💪";font-size:26px;opacity:.35}
+.lib-b{padding:10px 12px 12px}
+.lib-b b{display:block;font-size:12.5px;font-weight:800;line-height:1.45;margin-bottom:3px}
+.lib-b span{font-size:10.5px;color:var(--txt-3);font-weight:600}
+.lib-empty{grid-column:1/-1;text-align:center;color:var(--txt-3);font-size:12.5px;padding:26px 0}
+.demo{margin-top:12px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--veil);overflow:hidden}
+.demo-stage{position:relative;aspect-ratio:16/10;background:var(--surface-3)}
+.demo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s ease}
+.demo-img.on{opacity:1}
+.demo-bar{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.demo-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+.demo-pair div{position:relative;border-radius:var(--r-md);overflow:hidden;background:var(--surface-3)}
+.demo-pair img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.demo-pair span{position:absolute;inset-inline-start:6px;bottom:6px;font-size:10px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:var(--r-pill)}
+.guide-steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.guide-steps div{display:flex;gap:9px;font-size:12.5px;color:var(--txt-2);line-height:1.75}
+.guide-steps i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--brand-soft);color:var(--accent);font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:2px}

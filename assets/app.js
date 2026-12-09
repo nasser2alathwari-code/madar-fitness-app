@@ -261,6 +261,7 @@ function avgWeight(){
 const TABS = [
   {id:"dash", ic:"◈", k:"nav.dash", group:"nav.group.train"},
   {id:"workout", ic:"🏋", k:"nav.workout", group:"nav.group.train"},
+  {id:"library", ic:"📚", k:"nav.library", group:"nav.group.train"},
   {id:"nutrition", ic:"🥗", k:"nav.nutrition", group:"nav.group.train"},
   {id:"coach", ic:"✦", k:"nav.coach", group:"nav.group.train"},
   {id:"progress", ic:"◔", k:"nav.progress", group:"nav.group.data"},
@@ -300,6 +301,7 @@ function go(id){
 function pageSub(id){
   if(id==="dash") return t("app.tagline");
   if(id==="workout") return t("workout.program");
+  if(id==="library") return t("library.sub");
   if(id==="nutrition") return t("nutrition.targets");
   if(id==="coach") return t("coach.subtitle");
   if(id==="progress") return t("progress.title");
@@ -694,16 +696,17 @@ function renderExerciseSearch(q){
   if(!hits.length){ box.innerHTML='<div class="tiny muted">'+esc(t("workout.noResults"))+'</div>'; return; }
   box.innerHTML=hits.map(function(id){
     const e=C.EX[id], m=C.MUSCLE[e.m]||{};
-    return '<div class="row"><span class="ex-ic" style="width:34px;height:34px;font-size:15px">'+(m.ic||"💪")+'</span><div class="rt"><b>'+esc(L(e))+'</b><span>'+esc(L(m))+' · '+t("common.sets")+' 3 · '+t("common.reps")+' 8-12</span></div><button class="btn xs" data-swap="'+id+'">'+t("workout.swap")+'</button></div>';
+    return '<div class="row"><span class="ex-ic" style="width:34px;height:34px;font-size:15px">'+(m.ic||"💪")+'</span><div class="rt"><b>'+esc(L(e))+'</b><span>'+esc(L(m))+' · '+t("common.sets")+' 3 · '+t("common.reps")+' 8-12</span></div><button class="btn xs" data-openex="'+id+'">'+t("library.view")+'</button><button class="btn xs" data-swap="'+id+'">'+t("workout.swap")+'</button></div>';
   }).join("");
+  box.querySelectorAll("[data-openex]").forEach(function(b){
+    b.onclick=function(){ const id=b.getAttribute("data-openex"); if(window.openExercise) window.openExercise(id); };
+  });
   box.querySelectorAll("[data-swap]").forEach(function(b){
     b.onclick=function(){
       const id=b.getAttribute("data-swap");
-      const d=C.DAYS.filter(function(x){return x.id===S.day;})[0];
+      const d=planDays().filter(function(x){return x.id===S.day;})[0];
       if(!d||!d.items.length){ toast(t("msg.error"),"bad"); return; }
-      const target=window.prompt ? null : null;
-      const idx=window.pickExercise(d,id);
-      if(idx>=0){ d.items[idx].x=id; save(); render_workout(); toast(t("msg.saved"),"ok"); }
+      if(window.openSwapPicker) window.openSwapPicker(d,id);
     };
   });
 }

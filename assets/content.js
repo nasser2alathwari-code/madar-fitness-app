@@ -9,7 +9,10 @@ const MUSCLE = {
   rear:{ar:"أكتاف خلفية",en:"Rear Delts",ic:"💪"}, biceps:{ar:"بايسبس",en:"Biceps",ic:"💪"},
   triceps:{ar:"ترايسبس",en:"Triceps",ic:"💪"}, calves:{ar:"سمانة",en:"Calves",ic:"🦵"},
   core:{ar:"جذع",en:"Core",ic:"🧘"}, cardio:{ar:"كارديو",en:"Cardio",ic:"🔥"},
-  full:{ar:"كامل الجسم",en:"Full body",ic:"⚡"}
+  full:{ar:"كامل الجسم",en:"Full body",ic:"⚡"},
+  lats:{ar:"عضلة الجناح",en:"Lats",ic:"🔙"}, forearms:{ar:"الساعد",en:"Forearms",ic:"💪"},
+  traps:{ar:"الترابيس",en:"Traps",ic:"💪"}, neck:{ar:"الرقبة",en:"Neck",ic:"🧠"},
+  abductors:{ar:"المُبِغِد",en:"Abductors",ic:"🦵"}, adductors:{ar:"المُقَرِّب",en:"Adductors",ic:"🦵"}
 };
 
 function ex(id, ar, en, m, rest, tempo, na, ne, alts, lvl, eq){
@@ -159,6 +162,43 @@ const EX_MEDIA={
 function mediaUrl(id){ const s=EX_MEDIA[id]; return s ? MEDIA_BASE+s+".jpg" : ""; }
 function mediaRemote(id){ const s=EX_MEDIA[id]; return s ? MEDIA_REMOTE+s+"/0.jpg" : ""; }
 function isHomeOk(id){ return HOME_OK.indexOf(id)>=0; }
+
+/* ================= Exercise database (880 exercises) ================= */
+const DB_ROWS = window.EX_DB_ROWS || [];
+const DB = DB_ROWS.length ? {v:2, count:DB_ROWS.length, rows:DB_ROWS} : (window.EX_DB || null);
+const AR = window.EX_AR || null;
+const DB_REMOTE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+const LOCAL_SLUGS = {};
+Object.keys(EX_MEDIA).forEach(function(k){ const s=EX_MEDIA[k]; if(s) LOCAL_SLUGS[s]=1; });
+const MUS_KEY = {chest:"chest", lats:"lats", "middle back":"back", "lower back":"back", back:"back",
+  shoulders:"shoulders", traps:"traps", biceps:"biceps", triceps:"triceps", forearms:"forearms",
+  quadriceps:"quads", hamstrings:"hams", glutes:"glutes", calves:"calves", abdominals:"core",
+  abductors:"abductors", adductors:"adductors", neck:"neck"};
+const LEVEL_KEY = {beginner:"beg", intermediate:"mid", expert:"adv"};
+const HOME_EQ = ["body only","bands","dumbbell","kettlebells","exercise ball","foam roll","medicine ball","other"];
+function dbRows(){ return DB ? DB.rows : []; }
+function dbRow(id){ if(!DB) return null; for(let i=0;i<DB.rows.length;i++){ if(DB.rows[i][0]===id) return DB.rows[i]; } return null; }
+function dbMediaLocal(slug, i){ if(!slug || !LOCAL_SLUGS[slug]) return ""; return MEDIA_BASE+slug+(i?"-1":"")+".jpg"; }
+function dbMediaRemote(slug, i){ return slug ? DB_REMOTE+slug+"/"+(i||0)+".jpg" : ""; }
+function dbMuscleKey(m){ return MUS_KEY[m] || "full"; }
+function dbLevelLabel(l){ return AR ? AR.label(AR.LEVEL, l, l) : l; }
+function dbEquipLabel(e){ return AR ? AR.label(AR.EQUIP, e, e) : e; }
+function dbHomeEq(e){ return HOME_EQ.indexOf(e)>=0; }
+function dbExercise(id){
+  const r=dbRow(id); if(!r) return null;
+  const g = AR ? AR.guide(r) : null;
+  return {id:id, ar:(g?g.name:r[1]), en:r[1], m:dbMuscleKey(r[5]),
+    rest:(AR?parseInt(AR.restFor(r[2]),10):90), tempo:(AR?AR.tempoFor(r[7]):"2-1-2"),
+    n_ar:(g?g.steps.join(" \u2022 "):""), n_en:(r.slice(10).join(" ")), alt:[], lvl:(LEVEL_KEY[r[2]]||"mid"),
+    eq:(dbHomeEq(r[4])?"home":"gym"), db:true, slug:r[9], row:r};
+}
+const LIB = [];
+if(DB){
+  DB.rows.forEach(function(r){
+    const e = dbExercise(r[0]);
+    if(e){ EX[r[0]] = e; LIB.push(e); }
+  });
+}
 
 const WARMUP = [
 {ar:"مشي سريع أو دراجة ٣ دقائق",en:"Brisk walk or bike for 3 minutes"},
@@ -330,5 +370,8 @@ const HEALTH_FIELDS = [
 return {MUSCLE:MUSCLE, EX:EX, DAYS:DAYS, WARMUP:WARMUP, MOBILITY:MOBILITY,
         FOODS:FOODS, FOOD_MAP:FOOD_MAP, MEAL_PLAN:MEAL_PLAN, SWAPS:SWAPS,
         ACHIEVEMENTS:ACHIEVEMENTS, TIPS:TIPS, HEALTH_FIELDS:HEALTH_FIELDS,
-        HOME_DAYS:HOME_DAYS, HOME_OK:HOME_OK, EX_MEDIA:EX_MEDIA, mediaUrl:mediaUrl, mediaRemote:mediaRemote, isHomeOk:isHomeOk};
+        HOME_DAYS:HOME_DAYS, HOME_OK:HOME_OK, EX_MEDIA:EX_MEDIA, mediaUrl:mediaUrl, mediaRemote:mediaRemote, isHomeOk:isHomeOk,
+        EX_DB:DB, EX_AR:AR, LIB:LIB, dbRows:dbRows, dbRow:dbRow, dbExercise:dbExercise,
+        dbMediaLocal:dbMediaLocal, dbMediaRemote:dbMediaRemote, dbLevelLabel:dbLevelLabel,
+        dbEquipLabel:dbEquipLabel, dbMuscleKey:dbMuscleKey, dbHomeEq:dbHomeEq};
 })();

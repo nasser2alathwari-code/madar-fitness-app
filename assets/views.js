@@ -718,9 +718,180 @@ function render_settings(){
   };});
 }
 
+/* ================= Exercise library (880 exercises) ================= */
+var LIBQ={q:"",m:"",e:"",l:"",page:0};
+function libRender(){
+  const grid=$("libGrid"); if(!grid) return;
+  const all=C.LIB||[];
+  const q=LIBQ.q;
+  const list=all.filter(function(e){
+    const r=e.row;
+    if(LIBQ.m && e.m!==LIBQ.m) return false;
+    if(LIBQ.e && r[4]!==LIBQ.e) return false;
+    if(LIBQ.l && r[2]!==LIBQ.l) return false;
+    if(q){
+      let hay=(e.ar+" "+e.en+" "+r[4]+" "+r[5]+" "+r[7]).toLowerCase();
+      if(window.EX_AR) hay+=" "+(window.EX_AR.muscles(r[5])||"")+" "+(window.EX_AR.label(window.EX_AR.EQUIP,r[4],r[4])||"").toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+  const per=36;
+  const shown=list.slice(0,(LIBQ.page+1)*per);
+  const cnt=$("libCount");
+  if(cnt) cnt.textContent=list.length+" "+t("library.count")+(list.length>shown.length?(" ("+shown.length+"/"+list.length+")"):"");
+  const more=$("libMore");
+  if(more) more.style.display=(shown.length>=list.length)?"none":"block";
+  if(!shown.length){ grid.innerHTML='<div class="lib-empty">'+esc(t("workout.noResults"))+'</div>'; return; }
+  grid.innerHTML=shown.map(function(e){
+    const r=e.row, m=C.MUSCLE[e.m]||{};
+    const img=C.dbMediaLocal(r[9])||C.dbMediaRemote(r[9],0);
+    const lv=window.EX_AR?window.EX_AR.label(window.EX_AR.LEVEL,r[2],r[2]):r[2];
+    return '<div class="lib-card" data-lib="'+esc(e.id)+'"><div class="lib-img">'+(img?'<img loading="lazy" src="'+img+'" alt="">':'')+'</div>'+
+      '<div class="lib-b"><b>'+esc(L(e))+'</b><span>'+esc(L(m))+' · '+esc(lv)+'</span></div></div>';
+  }).join("");
+  grid.querySelectorAll("[data-lib]").forEach(function(card){
+    card.onclick=function(){ openExercise(card.getAttribute("data-lib")); };
+  });
+  grid.querySelectorAll(".lib-img img").forEach(function(im){
+    im.onerror=function(){ if(im.parentNode) im.parentNode.classList.add("nofimg"); im.style.display="none"; };
+  });
+}
+function render_library(){
+  const box=$("v-library"); if(!box) return;
+  const all=C.LIB||[];
+  const F={m:{},e:{},l:{}};
+  all.forEach(function(e){ F.m[e.m]=1; F.e[e.row[4]]=1; F.l[e.row[2]]=1; });
+  const optM=Object.keys(F.m).map(function(m){ const mm=C.MUSCLE[m]||{}; return '<option value="'+m+'">'+esc(L(mm)||m)+'</option>'; }).join("");
+  const optE=Object.keys(F.e).map(function(k){ return '<option value="'+esc(k)+'">'+esc(window.EX_AR?window.EX_AR.label(window.EX_AR.EQUIP,k,k):k)+'</option>'; }).join("");
+  const optL=Object.keys(F.l).map(function(k){ return '<option value="'+esc(k)+'">'+esc(window.EX_AR?window.EX_AR.label(window.EX_AR.LEVEL,k,k):k)+'</option>'; }).join("");
+  box.innerHTML=
+    '<div class="card mb"><div class="card-h"><h3>📚 <span>'+esc(t("library.title"))+'</span></h3><div class="spacer"></div><span class="chip brand">'+all.length+' '+esc(t("library.exercises"))+'</span></div>'+
+    '<input id="libQ" placeholder="'+esc(t("library.search"))+'">'+
+    '<div class="form-row mt"><div class="field"><label>'+esc(t("library.muscle"))+'</label><select id="libM"><option value="">'+esc(t("library.all"))+'</option>'+optM+'</select></div>'+
+    '<div class="field"><label>'+esc(t("library.equipment"))+'</label><select id="libE"><option value="">'+esc(t("library.all"))+'</option>'+optE+'</select></div>'+
+    '<div class="field"><label>'+esc(t("library.level"))+'</label><select id="libL"><option value="">'+esc(t("library.all"))+'</option>'+optL+'</select></div></div>'+
+    '<div class="tiny muted mt-s" id="libCount"></div></div>'+
+    '<div class="lib-grid" id="libGrid"></div>'+
+    '<div class="btn-row mt"><button class="btn" id="libMore">'+esc(t("library.more"))+'</button></div>';
+  const q=$("libQ"), m=$("libM"), e=$("libE"), l=$("libL");
+  if(q) q.value=LIBQ.q;
+  if(m) m.value=LIBQ.m;
+  if(e) e.value=LIBQ.e;
+  if(l) l.value=LIBQ.l;
+  if(q) q.oninput=function(){ LIBQ.q=q.value.trim().toLowerCase(); LIBQ.page=0; libRender(); };
+  if(m) m.onchange=function(){ LIBQ.m=m.value; LIBQ.page=0; libRender(); };
+  if(e) e.onchange=function(){ LIBQ.e=e.value; LIBQ.page=0; libRender(); };
+  if(l) l.onchange=function(){ LIBQ.l=l.value; LIBQ.page=0; libRender(); };
+  const more=$("libMore");
+  if(more) more.onclick=function(){ LIBQ.page++; libRender(); };
+  libRender();
+}
+window.render_library=render_library;
+
+function openDbExercise(e){
+  const r=e.row, A=window.EX_AR;
+  const g=A?A.guide(r):null;
+  const m=C.MUSCLE[e.m]||{ar:"",en:"",ic:"💪"};
+  const prim=A?A.muscles(r[5]):(m.ar||"");
+  const sec=A?A.muscles(r[6]):"";
+  const eq=A?A.label(A.EQUIP,r[4],r[4]):r[4];
+  const lv=A?A.label(A.LEVEL,r[2],r[2]):r[2];
+  const ct=A?A.label(A.CAT,r[7],r[7]):r[7];
+  const mch=A?A.label(A.MECH,r[3],r[3]):r[3];
+  const frc=A?A.label(A.FORCE,r[8],r[8]):r[8];
+  const slug=r[9];
+  const f0=slug?(C.dbMediaLocal(slug)||C.dbMediaRemote(slug,0)):"";
+  const f1=slug?(C.dbMediaLocal(slug,1)||C.dbMediaRemote(slug,1)):"";
+  const enSteps=r.slice(10).filter(function(x){ return String(x).trim(); });
+  const steps=g?g.steps:[];
+  const q=encodeURIComponent(r[1]+" exercise demonstration");
+  let demo='<div class="note warn">'+esc(t("library.noImg"))+'</div>';
+  if(f0){
+    demo='<div class="demo"><div class="demo-stage"><img id="demoImg0" class="demo-img on" src="'+f0+'" alt="">'+
+      (f1?'<img id="demoImg1" class="demo-img" src="'+f1+'" alt="">':'')+'</div>'+
+      '<div class="demo-bar"><button class="btn sm" id="demoPlay">▶ '+esc(t("library.play"))+'</button><span class="tiny muted" id="demoCap">'+esc(t("library.frameStart"))+'</span></div>'+
+      (f1?'<div class="demo-pair"><div><img src="'+f0+'" alt=""><span>'+esc(t("library.frameStart"))+'</span></div><div><img src="'+f1+'" alt=""><span>'+esc(t("library.frameEnd"))+'</span></div></div>':'')+
+      '</div>';
+  }
+  const html=
+    '<div class="sheet-head"><div style="flex:1"><h3>'+esc(L(e))+'</h3><div class="m-sub">'+esc(e.en)+'</div></div><button class="icon-btn" data-close>✕</button></div>'+
+    demo+
+    '<div class="chips mt"><span class="chip brand">'+(m.ic||"💪")+' '+esc(L(m))+'</span>'+
+      (lv?'<span class="chip">'+esc(lv)+'</span>':'')+(eq?'<span class="chip">'+esc(eq)+'</span>':'')+
+      (ct?'<span class="chip sky">'+esc(ct)+'</span>':'')+(mch?'<span class="chip">'+esc(mch)+'</span>':'')+
+      (frc?'<span class="chip">'+esc(frc)+'</span>':'')+'</div>'+
+    '<div class="kv mt"><span>'+esc(t("library.target"))+'</span><b>'+esc(prim||"-")+'</b></div>'+
+    (sec?'<div class="kv"><span>'+esc(t("library.secondary"))+'</span><b>'+esc(sec)+'</b></div>':'')+
+    '<div class="kv"><span>'+esc(t("exercise.tempo"))+'</span><b>'+esc(g?g.tempo:"2-1-2")+'</b></div>'+
+    '<div class="kv"><span>'+esc(t("common.reps"))+'</span><b>'+esc(g?g.reps:"8-12")+'</b></div>'+
+    '<div class="kv"><span>'+esc(t("common.rest"))+'</span><b>'+esc(g?g.rest:"90")+'s</b></div>'+
+    '<div class="mt"><b style="font-size:12.5px">'+esc(t("library.steps"))+'</b><div class="guide-steps">'+
+      steps.map(function(s,i){ return '<div><i>'+(i+1)+'</i><span>'+esc(s)+'</span></div>'; }).join("")+'</div></div>'+
+    (enSteps.length?'<div class="mt"><b style="font-size:12.5px">'+esc(t("library.enSteps"))+'</b><div class="guide-steps">'+
+      enSteps.map(function(s,i){ return '<div><i>'+(i+1)+'</i><span>'+esc(s)+'</span></div>'; }).join("")+'</div></div>':'')+
+    '<div class="note info mt">'+esc(t("library.videoNote"))+'</div>'+
+    '<div class="btn-row mt"><button class="btn primary" data-addday="'+esc(e.id)+'">+ '+esc(t("library.add"))+'</button>'+
+    '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query='+q+'">▶ '+esc(t("exercise.watchVideo"))+'</a>'+
+    '<button class="btn ghost" data-close>'+esc(t("common.close"))+'</button></div>';
+  const mm=sheet(html);
+  mm.querySelectorAll("[data-close]").forEach(function(b){ b.onclick=closeSheet; });
+  mm.querySelectorAll(".demo-img,.demo-pair img").forEach(function(im){
+    im.onerror=function(){ im.style.visibility="hidden"; };
+  });
+  const play=$("demoPlay");
+  if(play){
+    let on=false;
+    play.onclick=function(){
+      on=!on;
+      play.innerHTML=on?("|| "+t("library.pause")):("> "+t("library.play"));
+      if(on){
+        window.__demoTimer=setInterval(function(){
+          const a=$("demoImg0"), b=$("demoImg1");
+          if(!a||!b) return;
+          const aOn=a.classList.contains("on");
+          a.classList.toggle("on", !aOn); b.classList.toggle("on", aOn);
+          const cap=$("demoCap"); if(cap) cap.textContent=aOn?t("library.frameEnd"):t("library.frameStart");
+        },1400);
+      } else if(window.__demoTimer){ clearInterval(window.__demoTimer); window.__demoTimer=null; }
+    };
+  }
+  const addBtn=mm.querySelector("[data-addday]");
+  if(addBtn) addBtn.onclick=function(){
+    const id=addBtn.getAttribute("data-addday");
+    const days=M.planDays();
+    const d=days.filter(function(x){ return x.id===S.day; })[0];
+    if(!d){ M.toast(t("msg.error"),"bad"); return; }
+    d.items=d.items||[];
+    d.items.push({x:id,s:3,r:(g?g.reps:"8-12")});
+    M.save(); closeSheet(); M.toast(t("library.added"),"ok");
+    if(window.render_workout) window.render_workout();
+  };
+}
+function openSwapPicker(day, newId){
+  const items=day.items||[];
+  const mm=sheet('<div class="sheet-head"><div style="flex:1"><h3>'+esc(t("library.swapTitle"))+'</h3><div class="m-sub">'+esc(t("library.swapSub"))+'</div></div><button class="icon-btn" data-close>✕</button></div>'+
+    '<div class="list">'+items.map(function(it,i){
+      const ex=C.EX[it.x]||{};
+      return '<div class="row"><div class="rt"><b>'+esc(ex.ar||it.x)+'</b></div><button class="btn xs" data-sw="'+i+'">'+esc(t("workout.swap"))+'</button></div>';
+    }).join("")+'</div>');
+  mm.querySelectorAll("[data-close]").forEach(function(b){ b.onclick=closeSheet; });
+  mm.querySelectorAll("[data-sw]").forEach(function(b){
+    b.onclick=function(){
+      const i=parseInt(b.getAttribute("data-sw"),10);
+      day.items[i].x=newId;
+      M.save(); closeSheet();
+      if(window.render_workout) window.render_workout();
+      M.toast(t("msg.saved"),"ok");
+    };
+  });
+}
+window.openSwapPicker=openSwapPicker;
+
 /* ================= Exercise form guide ================= */
 function openExercise(exId){
   const e=C.EX[exId]; if(!e) return;
+  if(e.db){ openDbExercise(e); return; }
   const m=C.MUSCLE[e.m]||{ar:"",en:"",ic:"💪"};
   const img=(C.mediaUrl&&C.mediaUrl(exId))||"";
   const nw=M.nextWeight?M.nextWeight(exId):null;
@@ -755,7 +926,7 @@ function sheet(html){
   $("modalBg").classList.add("on");
   return m;
 }
-function closeSheet(){ $("modalBg").classList.remove("on"); }
+function closeSheet(){ if(window.__demoTimer){ clearInterval(window.__demoTimer); window.__demoTimer=null; } $("modalBg").classList.remove("on"); }
 function openWeight(){
   const m=sheet('<div class="sheet-head"><div style="flex:1"><h3>'+esc(t("progress.addWeight"))+'</h3><div class="m-sub">'+esc(t("progress.weightLog"))+'</div></div>'+
     '<button class="icon-btn" data-close>✕</button></div>'+
