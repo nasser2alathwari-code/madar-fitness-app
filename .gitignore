@@ -1,0 +1,15 @@
+/.tools/
+/_build/
+/.env
+/.idea/
+**/.gradle/
+**/build/
+**/local.properties
+/builds/*
+!/builds/README.md
+/backups/*
+!/backups/README.md
+*.jks
+*.keystore
+*.db
+*.db-*
