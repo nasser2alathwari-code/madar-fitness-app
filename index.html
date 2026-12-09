@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="مادار — برنامج التمارين والتغذية مع مدرب ذكاء اصطناعي، تتبّع التقدّم، وربط Samsung Health. Madar: exercise and nutrition with an AI coach.">
+<meta name="theme-color" content="#12101d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Madar">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>مادار · Madar — التمارين والتغذية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="topbar">
+      <div style="min-width:0">
+        <h1 id="pageTitle">مادار</h1>
+        <div class="sub" id="pageSub"></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="cmdkBtn" title="Ctrl+K">⌘</button>
+        <div class="seg" id="langSeg">
+          <button data-lang="ar" class="on">العربية</button>
+          <button data-lang="en">English</button>
+        </div>
+        <button class="icon-btn" id="themeBtn">🌙</button>
+      </div>
+    </header>
+    <div class="content">
+      <section class="view" id="v-dash"></section>
+      <section class="view" id="v-workout"></section>
+      <section class="view" id="v-nutrition"></section>
+      <section class="view" id="v-coach"></section>
+      <section class="view" id="v-progress"></section>
+      <section class="view" id="v-watch"></section>
+      <section class="view" id="v-settings"></section>
+    </div>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+
+<div class="cmdk" id="cmdk">
+  <div class="cmdk-box">
+    <div class="cmdk-input">
+      <span style="font-size:16px;opacity:.6">⌘</span>
+      <input id="cmdkInput" data-t-ph="cmdk.placeholder" placeholder="اكتب اسم أمر أو صفحة…">
+    </div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-foot"><span data-t="cmdk.hint">للفتح اضغط Enter وللانتقال ↑ ↓</span></div>
+  </div>
+</div>
+
+<div class="veil" id="modalBg"><div class="sheet" id="modal"></div></div>
+<div id="toasts"></div>
+
+<div class="timer" id="timer">
+  <div class="tt" id="timerVal">00:00</div>
+  <div class="tl" id="timerLbl">Rest</div>
+  <div class="btn-row">
+    <button class="btn sm" id="timerStop">⏹</button>
+    <button class="btn sm" id="timerPlus">+30</button>
+  </div>
+</div>
+
+<script src="assets/i18n.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/views.js"></script>
+<script>
+(function(){
+  document.getElementById("cmdkBtn").onclick=function(){ window.cmdk && window.cmdk.open(); };
+})();
+</script>
+</body>
+</html>

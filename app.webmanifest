@@ -1,0 +1,24 @@
+{
+  "name": "مادار · Madar — التمارين والتغذية",
+  "short_name": "Madar",
+  "description": "برنامج تمارين وتغذية مع مدرب ذكاء اصطناعي، تتبّع تقدم، وربط Samsung Health.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#12101d",
+  "theme_color": "#12101d",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["health","fitness","lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "التمرين اليومي", "short_name": "تمرين", "url": "./index.html#workout" },
+    { "name": "المدرب الذكي", "short_name": "المدرب", "url": "./index.html#coach" },
+    { "name": "التقدّم", "short_name": "تقدّم", "url": "./index.html#progress" }
+  ]
+}
